@@ -1,0 +1,29 @@
+name: Android APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android tools
+        run: sdkmanager 'ndk;27.2.12479018' 'cmake;3.22.1'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Extract project
+        run: unzip -q Chronicles_EmberRealm_llamaJNI_Source.zip -d project
+      - name: Build APK
+        working-directory: project/ChroniclesEmberAndroid
+        run: gradle --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Chronicles-EmberRealm-debug-apk
+          path: project/ChroniclesEmberAndroid/app/build/outputs/apk/debug/*.apk
